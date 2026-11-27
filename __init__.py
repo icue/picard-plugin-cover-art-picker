@@ -179,7 +179,14 @@ class PickerDialog(QtWidgets.QDialog):
         self.errors = {}
         self.pending_sources = set()
         self.setWindowTitle('Cover Art Picker / 封面选择')
-        self.resize(1000, 720)
+        screen = (parent.screen() if parent is not None else None) or QtWidgets.QApplication.primaryScreen()
+        if screen is not None:
+            avail = screen.availableGeometry()
+            win_w = max(1000, int(avail.width() * 0.71))
+            win_h = max(720, int(avail.height() * 0.82))
+        else:
+            win_w, win_h = 1812, 1120
+        self.resize(win_w, win_h)
         layout = QtWidgets.QVBoxLayout(self)
         form = QtWidgets.QFormLayout()
         self.artist = QtWidgets.QLineEdit(album.metadata['albumartist'] or album.metadata['artist'] or '')
@@ -203,10 +210,10 @@ class PickerDialog(QtWidgets.QDialog):
         split.addWidget(self.list)
         panel = QtWidgets.QWidget(); side = QtWidgets.QVBoxLayout(panel)
         self.preview = QtWidgets.QLabel('Select an image / 选择封面'); self.preview.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        self.preview.setMinimumSize(280, 280); side.addWidget(self.preview)
+        self.preview.setMinimumSize(360, 360); side.addWidget(self.preview)
         self.details = QtWidgets.QLabel(); self.details.setWordWrap(True); self.details.setTextFormat(QtCore.Qt.TextFormat.PlainText)
         side.addWidget(self.details); side.addStretch(); split.addWidget(panel)
-        split.setSizes([660, 320]); layout.addWidget(split, 1)
+        split.setSizes([int(win_w * 0.67), int(win_w * 0.33)]); layout.addWidget(split, 1)
         self.log = QtWidgets.QPlainTextEdit(); self.log.setReadOnly(True); self.log.setMaximumHeight(125)
         layout.addWidget(self.log)
         buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.StandardButton.Cancel)
@@ -377,7 +384,8 @@ class PickerDialog(QtWidgets.QDialog):
             return
         c = self.candidates[item.data(QtCore.Qt.ItemDataRole.UserRole)]
         try:
-            _, _, pix = inspect_image(c.data, 300)
+            edge = max(360, min(self.preview.width() - 16, 520))
+            _, _, pix = inspect_image(c.data, edge)
             self.preview.setPixmap(pix)
         except Exception:
             self.preview.setText('Preview unavailable')
