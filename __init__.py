@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
+import sys
 import time
 from weakref import WeakKeyDictionary
 
@@ -10,7 +11,13 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from picard.plugin3.api import BaseAction, CoverArtImage, CoverArtProvider, t_
 from picard.coverart.providers import cover_art_providers
 from picard.coverart.setters import CoverArtSetter, CoverArtSetterMode
-from . import sources
+
+_prev_dont_write_bytecode = sys.dont_write_bytecode
+sys.dont_write_bytecode = True
+try:
+    from . import sources
+finally:
+    sys.dont_write_bytecode = _prev_dont_write_bytecode
 
 _RELEASES = WeakKeyDictionary()
 MAX_PER_PROVIDER = 8
