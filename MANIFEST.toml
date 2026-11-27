@@ -1,0 +1,9 @@
+uuid = "9f967d40-caa4-4f0b-b687-25c17d33ea8e"
+name = "Cover Art Picker"
+description = "Manually compare Apple Music, NetEase, QQ Music, Deezer, Bandcamp and enabled Picard cover art providers."
+api = ["3.0"]
+authors = ["Cover Art Picker contributors"]
+maintainers = ["Cover Art Picker contributors"]
+license = "MIT"
+license_url = "https://opensource.org/licenses/MIT"
+categories = ["coverart"]
